@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniCalc — All-in-One Mathematical Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="3" />
+            <line x1="8" y1="6" x2="16" y2="6" />
+            <line x1="8" y1="11" x2="8.01" y2="11" />
+            <line x1="12" y1="11" x2="12.01" y2="11" />
+            <line x1="16" y1="11" x2="16.01" y2="11" />
+            <line x1="8" y1="15" x2="8.01" y2="15" />
+            <line x1="12" y1="15" x2="12.01" y2="15" />
+            <line x1="16" y1="15" x2="16.01" y2="15" />
+            <line x1="8" y1="19" x2="12" y2="19" />
+            <line x1="16" y1="19" x2="16.01" y2="19" />
+          </svg>
+        </div>
+        <span class="brand-name">OmniCalc</span>
+      </div>
+
+      <nav class="mode-nav" aria-label="Calculator modes">
+        <button class="mode-tab active" data-mode="standard">Standard</button>
+        <button class="mode-tab" data-mode="scientific">Scientific</button>
+        <button class="mode-tab" data-mode="graphing">Graphing</button>
+        <button class="mode-tab" data-mode="programmer">Programmer</button>
+        <button class="mode-tab" data-mode="matrix">Matrix &amp; Eq</button>
+        <button class="mode-tab" data-mode="converter">Converter</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="angle-toggle" class="pill-btn" title="Toggle Angle Unit (DEG / RAD / GRAD)">DEG</button>
+        <button id="history-toggle" class="icon-btn" title="History" aria-label="Toggle History">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M12 7v5l4 2" />
+          </svg>
+        </button>
+        <button id="theme-toggle" class="icon-btn" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">
+          <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <main class="calculator-stage">
+        <!-- STANDARD & SCIENTIFIC SHARED PANEL -->
+        <section id="panel-calc" class="calc-panel active" aria-label="Calculator">
+          <div class="display-card">
+            <div class="display-meta">
+              <div class="meta-badges">
+                <span id="memory-badge" class="badge hidden">M</span>
+                <span id="angle-badge" class="badge">DEG</span>
+                <span id="second-badge" class="badge accent hidden">2ND</span>
+              </div>
+              <button id="copy-result-btn" class="copy-btn" title="Copy Result">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                </svg>
+                <span>Copy</span>
+              </button>
+            </div>
+            <div id="calc-expression" class="display-expr" aria-live="polite"></div>
+            <div id="calc-display" class="display-main" aria-live="polite">0</div>
+          </div>
+
+          <!-- Memory Row -->
+          <div class="memory-row">
+            <button class="mem-btn" data-mem="MC" title="Memory Clear">MC</button>
+            <button class="mem-btn" data-mem="MR" title="Memory Recall">MR</button>
+            <button class="mem-btn" data-mem="M+" title="Memory Add">M+</button>
+            <button class="mem-btn" data-mem="M-" title="Memory Subtract">M−</button>
+            <button class="mem-btn" data-mem="MS" title="Memory Store">MS</button>
+          </div>
+
+          <!-- Standard Keypad -->
+          <div id="keypad-standard" class="keypad keypad-standard">
+            <button class="key fn" data-action="percent">%</button>
+            <button class="key fn" data-action="ce">CE</button>
+            <button class="key fn danger-text" data-action="clear">AC</button>
+            <button class="key fn" data-action="backspace" aria-label="Backspace">⌫</button>
+
+            <button class="key fn" data-action="reciprocal">1/x</button>
+            <button class="key fn" data-action="square">x²</button>
+            <button class="key fn" data-action="sqrt">√x</button>
+            <button class="key op" data-insert="÷">÷</button>
+
+            <button class="key num" data-insert="7">7</button>
+            <button class="key num" data-insert="8">8</button>
+            <button class="key num" data-insert="9">9</button>
+            <button class="key op" data-insert="×">×</button>
+
+            <button class="key num" data-insert="4">4</button>
+            <button class="key num" data-insert="5">5</button>
+            <button class="key num" data-insert="6">6</button>
+            <button class="key op" data-insert="-">−</button>
+
+            <button class="key num" data-insert="1">1</button>
+            <button class="key num" data-insert="2">2</button>
+            <button class="key num" data-insert="3">3</button>
+            <button class="key op" data-insert="+">+</button>
+
+            <button class="key num" data-action="negate">+/−</button>
+            <button class="key num" data-insert="0">0</button>
+            <button class="key num" data-insert=".">.</button>
+            <button class="key equals" data-action="equals">=</button>
+          </div>
+
+          <!-- Scientific Keypad -->
+          <div id="keypad-scientific" class="keypad keypad-scientific hidden">
+            <!-- Row 1 -->
+            <button class="key fn" id="btn-2nd" data-action="toggle-2nd">2nd</button>
+            <button class="key fn" data-insert="π">π</button>
+            <button class="key fn" data-insert="e">e</button>
+            <button class="key fn danger-text" data-action="clear">AC</button>
+            <button class="key fn" data-action="backspace" aria-label="Backspace">⌫</button>
+
+            <!-- Row 2 (2nd-swappable) -->
+            <button class="key fn" data-sci="trig-sin">sin</button>
+            <button class="key fn" data-sci="trig-cos">cos</button>
+            <button class="key fn" data-sci="trig-tan">tan</button>
+            <button class="key fn" data-sci="hyp-sinh">sinh</button>
+            <button class="key fn" data-sci="hyp-cosh">cosh</button>
+
+            <!-- Row 3 -->
+            <button class="key fn" data-sci="pow-sq">x²</button>
+            <button class="key fn" data-sci="root-sq">√x</button>
+            <button class="key fn" data-sci="pow-xy">xʸ</button>
+            <button class="key fn" data-sci="exp-10">10ˣ</button>
+            <button class="key fn" data-sci="log-10">log</button>
+
+            <!-- Row 4 -->
+            <button class="key fn" data-action="reciprocal">1/x</button>
+            <button class="key fn" data-insert="abs(">|x|</button>
+            <button class="key fn" data-insert="exp(">eˣ</button>
+            <button class="key fn" data-insert="ln(">ln</button>
+            <button class="key fn" data-insert=" mod ">mod</button>
+
+            <!-- Row 5 -->
+            <button class="key fn" data-insert="(">(</button>
+            <button class="key fn" data-insert=")">)</button>
+            <button class="key fn" data-insert="!">n!</button>
+            <button class="key fn" data-insert="Ans">Ans</button>
+            <button class="key op" data-insert="÷">÷</button>
+
+            <!-- Row 6 -->
+            <button class="key fn" data-insert="nCr(">nCr</button>
+            <button class="key num" data-insert="7">7</button>
+            <button class="key num" data-insert="8">8</button>
+            <button class="key num" data-insert="9">9</button>
+            <button class="key op" data-insert="×">×</button>
+
+            <!-- Row 7 -->
+            <button class="key fn" data-insert="nPr(">nPr</button>
+            <button class="key num" data-insert="4">4</button>
+            <button class="key num" data-insert="5">5</button>
+            <button class="key num" data-insert="6">6</button>
+            <button class="key op" data-insert="-">−</button>
+
+            <!-- Row 8 -->
+            <button class="key fn" data-insert="e">EE</button>
+            <button class="key num" data-insert="1">1</button>
+            <button class="key num" data-insert="2">2</button>
+            <button class="key num" data-insert="3">3</button>
+            <button class="key op" data-insert="+">+</button>
+
+            <!-- Row 9 -->
+            <button class="key fn" data-insert=",">,</button>
+            <button class="key num" data-action="negate">+/−</button>
+            <button class="key num" data-insert="0">0</button>
+            <button class="key num" data-insert=".">.</button>
+            <button class="key equals" data-action="equals">=</button>
+          </div>
+        </section>
+
+        <!-- GRAPHING PANEL -->
+        <section id="panel-graphing" class="calc-panel" aria-label="Graphing Calculator">
+          <div class="graph-toolbar">
+            <div class="graph-controls">
+              <button id="graph-zoom-in" class="pill-btn" title="Zoom In">+</button>
+              <button id="graph-zoom-out" class="pill-btn" title="Zoom Out">−</button>
+              <button id="graph-reset" class="pill-btn">Reset View</button>
+            </div>
+            <div id="graph-trace" class="graph-trace">Hover or drag to explore</div>
+          </div>
+
+          <div class="graph-canvas-wrap">
+            <canvas id="graph-canvas"></canvas>
+          </div>
+
+          <div class="graph-functions-bar">
+            <div id="graph-fn-list" class="graph-fn-list"></div>
+            <div class="graph-add-row">
+              <button id="graph-add-fn" class="pill-btn accent">+ Add f(x)</button>
+              <div class="preset-chips">
+                <button class="chip" data-preset="sin(x)">sin(x)</button>
+                <button class="chip" data-preset="x^2 - 4">x² − 4</button>
+                <button class="chip" data-preset="cos(x) * x">x·cos(x)</button>
+                <button class="chip" data-preset="1 / x">1/x</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROGRAMMER PANEL -->
+        <section id="panel-programmer" class="calc-panel" aria-label="Programmer Calculator">
+          <div class="prog-header-controls">
+            <div class="word-size-group" role="group" aria-label="Word size">
+              <button class="pill-btn active" data-word="QWORD">QWORD (64)</button>
+              <button class="pill-btn" data-word="DWORD">DWORD (32)</button>
+              <button class="pill-btn" data-word="WORD">WORD (16)</button>
+              <button class="pill-btn" data-word="BYTE">BYTE (8)</button>
+            </div>
+            <button id="prog-bit-toggle-btn" class="pill-btn">Bit Toggles</button>
+          </div>
+
+          <div class="prog-display-card">
+            <div id="prog-expr" class="display-expr"></div>
+            <div id="prog-main" class="display-main">0</div>
+            <div class="base-rows">
+              <button class="base-row" data-base="HEX">
+                <span class="base-label">HEX</span>
+                <span id="base-val-HEX" class="base-value">0</span>
+              </button>
+              <button class="base-row active" data-base="DEC">
+                <span class="base-label">DEC</span>
+                <span id="base-val-DEC" class="base-value">0</span>
+              </button>
+              <button class="base-row" data-base="OCT">
+                <span class="base-label">OCT</span>
+                <span id="base-val-OCT" class="base-value">0</span>
+              </button>
+              <button class="base-row" data-base="BIN">
+                <span class="base-label">BIN</span>
+                <span id="base-val-BIN" class="base-value">0</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="prog-bits-panel" class="prog-bits-panel hidden"></div>
+
+          <div class="keypad keypad-programmer">
+            <button class="key fn" data-pop="AND">AND</button>
+            <button class="key fn" data-pop="OR">OR</button>
+            <button class="key fn" data-pop="XOR">XOR</button>
+            <button class="key fn danger-text" data-paction="clear">AC</button>
+            <button class="key fn" data-paction="backspace">⌫</button>
+
+            <button class="key fn prog-hex" data-pdigit="A">A</button>
+            <button class="key fn" data-pop="NAND">NAND</button>
+            <button class="key fn" data-pop="NOR">NOR</button>
+            <button class="key fn" data-paction="not">NOT</button>
+            <button class="key fn" data-pop="%">MOD</button>
+
+            <button class="key fn prog-hex" data-pdigit="B">B</button>
+            <button class="key fn" data-pop="LSH">&lt;&lt;</button>
+            <button class="key fn" data-pop="RSH">&gt;&gt;</button>
+            <button class="key fn" data-paction="negate">+/−</button>
+            <button class="key op" data-pop="/">÷</button>
+
+            <button class="key fn prog-hex" data-pdigit="C">C</button>
+            <button class="key num prog-dec" data-pdigit="7">7</button>
+            <button class="key num prog-dec" data-pdigit="8">8</button>
+            <button class="key num prog-dec" data-pdigit="9">9</button>
+            <button class="key op" data-pop="*">×</button>
+
+            <button class="key fn prog-hex" data-pdigit="D">D</button>
+            <button class="key num prog-dec" data-pdigit="4">4</button>
+            <button class="key num prog-dec" data-pdigit="5">5</button>
+            <button class="key num prog-dec" data-pdigit="6">6</button>
+            <button class="key op" data-pop="-">−</button>
+
+            <button class="key fn prog-hex" data-pdigit="E">E</button>
+            <button class="key num" data-pdigit="1">1</button>
+            <button class="key num prog-oct" data-pdigit="2">2</button>
+            <button class="key num prog-oct" data-pdigit="3">3</button>
+            <button class="key op" data-pop="+">+</button>
+
+            <button class="key fn prog-hex" data-pdigit="F">F</button>
+            <button class="key num span-3" data-pdigit="0">0</button>
+            <button class="key equals" data-paction="equals">=</button>
+          </div>
+        </section>
+
+        <!-- MATRIX & EQUATIONS PANEL -->
+        <section id="panel-matrix" class="calc-panel" aria-label="Matrix and Equation Solver">
+          <div class="subtab-bar">
+            <button class="pill-btn active" data-msub="ops">Matrix Operations</button>
+            <button class="pill-btn" data-msub="linear">Linear System (Ax = b)</button>
+            <button class="pill-btn" data-msub="quad">Quadratic Solver</button>
+          </div>
+
+          <!-- Matrix Operations -->
+          <div id="msub-ops" class="msub-view active">
+            <div class="matrix-toolbar">
+              <label class="inline-label">
+                Size:
+                <select id="matrix-size" class="select-input">
+                  <option value="2">2 × 2</option>
+                  <option value="3" selected>3 × 3</option>
+                  <option value="4">4 × 4</option>
+                </select>
+              </label>
+              <button id="matrix-fill-sample" class="pill-btn">Sample Values</button>
+              <button id="matrix-clear" class="pill-btn">Clear</button>
+            </div>
+
+            <div class="matrices-grid">
+              <div class="matrix-box">
+                <div class="matrix-title">Matrix A</div>
+                <div id="matrix-a-grid" class="matrix-inputs"></div>
+              </div>
+              <div class="matrix-box">
+                <div class="matrix-title">Matrix B</div>
+                <div id="matrix-b-grid" class="matrix-inputs"></div>
+              </div>
+            </div>
+
+            <div class="matrix-ops-bar">
+              <button class="pill-btn accent" data-mop="add">A + B</button>
+              <button class="pill-btn accent" data-mop="sub">A − B</button>
+              <button class="pill-btn accent" data-mop="mul">A × B</button>
+              <button class="pill-btn" data-mop="det">det(A)</button>
+              <button class="pill-btn" data-mop="inv">A⁻¹</button>
+              <button class="pill-btn" data-mop="trans">Aᵀ</button>
+              <button class="pill-btn" data-mop="trace">tr(A)</button>
+            </div>
+
+            <div id="matrix-result" class="result-card">
+              <span class="muted">Select an operation above to compute.</span>
+            </div>
+          </div>
+
+          <!-- Linear System -->
+          <div id="msub-linear" class="msub-view">
+            <div class="matrix-toolbar">
+              <label class="inline-label">
+                Variables:
+                <select id="linear-size" class="select-input">
+                  <option value="2">2 Equations (x, y)</option>
+                  <option value="3" selected>3 Equations (x, y, z)</option>
+                </select>
+              </label>
+              <button id="linear-solve-btn" class="pill-btn accent">Solve Ax = b</button>
+            </div>
+            <div id="linear-grid" class="linear-grid"></div>
+            <div id="linear-result" class="result-card">
+              <span class="muted">Enter coefficients and click Solve.</span>
+            </div>
+          </div>
+
+          <!-- Quadratic Solver -->
+          <div id="msub-quad" class="msub-view">
+            <p class="quad-formula">ax² + bx + c = 0</p>
+            <div class="quad-inputs">
+              <label class="quad-field"><span>a</span><input type="number" id="quad-a" value="1" step="any" /></label>
+              <label class="quad-field"><span>b</span><input type="number" id="quad-b" value="-3" step="any" /></label>
+              <label class="quad-field"><span>c</span><input type="number" id="quad-c" value="2" step="any" /></label>
+            </div>
+            <button id="quad-solve-btn" class="pill-btn accent">Solve Equation</button>
+            <div id="quad-result" class="result-card"></div>
+          </div>
+        </section>
+
+        <!-- CONVERTER PANEL -->
+        <section id="panel-converter" class="calc-panel" aria-label="Unit Converter">
+          <div id="conv-categories" class="conv-categories"></div>
+
+          <div class="conv-cards">
+            <div class="conv-card">
+              <label class="conv-label" for="conv-from-val">From</label>
+              <input id="conv-from-val" class="conv-input" type="number" value="1" step="any" />
+              <select id="conv-from-unit" class="select-input full"></select>
+            </div>
+
+            <button id="conv-swap" class="swap-btn" title="Swap Units" aria-label="Swap Units">⇅</button>
+
+            <div class="conv-card">
+              <label class="conv-label" for="conv-to-val">To</label>
+              <input id="conv-to-val" class="conv-input" type="text" readonly />
+              <select id="conv-to-unit" class="select-input full"></select>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Collapsible History Sidebar / Drawer -->
+      <aside id="history-drawer" class="history-drawer" aria-label="Calculation History">
+        <div class="history-header">
+          <h2>History</h2>
+          <div class="history-actions">
+            <button id="clear-history-btn" class="text-btn">Clear</button>
+            <button id="close-history-btn" class="icon-btn mobile-only" aria-label="Close History">✕</button>
+          </div>
+        </div>
+        <div id="history-list" class="history-list">
+          <div class="history-empty">No calculations yet.</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+
+  <script defer src="js/math-engine.js"></script>
+  <script defer src="js/programmer.js"></script>
+  <script defer src="js/matrix.js"></script>
+  <script defer src="js/converter.js"></script>
+  <script defer src="js/graphing.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
